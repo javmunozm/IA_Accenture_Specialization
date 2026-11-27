@@ -176,7 +176,7 @@ if __name__ == "__main__":
     else:
         try:
             main_real()
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001
             mensaje = str(error)
             if "429" in mensaje or "RESOURCE_EXHAUSTED" in mensaje:
                 print("Limite de peticiones alcanzado. Espera un minuto y vuelve a ejecutar.")
