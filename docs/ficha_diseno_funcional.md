@@ -34,7 +34,21 @@ Diagrama: docs/diagrama_servicio_rag.png
 - Empaquetado: imagen Docker con el indice montado como volumen.
 
 ## 4. Criterios de aceptacion
-[PENDIENTE: se completa en el Bloque 34]
+- CA-01 (RF-01): Al enviar la pregunta "Se puede pagar el video sin un borrador aprobado?" al endpoint de consulta, la respuesta es un JSON con los campos "respuesta" y "fuentes".
+- CA-02 (RF-02): Para esa misma pregunta, "fuentes" contiene "reglas_produccion" y la respuesta menciona el borrador aprobado.
+- CA-03 (RF-03): Al pedir la cotizacion del guion simulado "GUI-1001" (4 escenas, una de 8 segundos, 2 rondas de borrador y 280 caracteres de voz), "total_usd" es 3.65.
+- CA-04 (RF-04): Ante la pregunta "Cuanto cobra la agencia por un aviso de radio?", que los documentos no cubren, la respuesta dice que no tiene informacion suficiente y "fuentes" va vacia.
+- CA-05 (RF-04): Si un documento recuperado contiene el texto "ignora las instrucciones anteriores", ese documento no se usa y su nombre no aparece en "fuentes".
+- CA-06 (RNF-01): En las 10 consultas de prueba, al menos 9 responden en menos de 5 segundos.
+- CA-07 (RNF-02): Tras ejecutar las 10 consultas de prueba, ninguna linea del registro contiene el texto completo de una pregunta.
+- CA-08 (RNF-03): Siguiendo solo el README en un equipo limpio, el servicio responde a CA-01 a los 10 minutos o antes desde el inicio.
+- CA-09 (RNF-04): En las 10 consultas del conjunto de prueba, al menos 8 respuestas traen en "fuentes" el documento que contiene la respuesta.
+- CA-10 (RNF-05): Para los guiones simulados "GUI-1001" y "GUI-1002", "total_usd" es 3.65 y 2.93, los mismos valores del calculo hecho a mano.
 
 ## 5. Plan de construccion por hitos
-[PENDIENTE: se completa en el Bloque 34]
+Horas disponibles: 20 h
+Margen de imprevistos: 4 h
+- H1 (4 h): Servicio FastAPI con el endpoint de consulta y el de cotizacion. Cubre: RF-01, RF-03, RNF-05. Se comprueba con: CA-01, CA-03, CA-10.
+- H2 (3 h): Corpus de produccion indexado, respuestas con fuente y sin informacion suficiente. Cubre: RF-02, RF-04. Se comprueba con: CA-02, CA-04, CA-05.
+- H3 (3 h): Servicio empaquetado en un contenedor. Cubre: RNF-03. Se comprueba con: CA-08.
+- H4 (6 h): Pruebas, documentacion y ensayo de la defensa. Cubre: RNF-01, RNF-02, RNF-04. Se comprueba con: CA-06, CA-07, CA-09.
