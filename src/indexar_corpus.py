@@ -77,7 +77,8 @@ def con_reintentos(operacion, max_intentos=4, espera_inicial=5):
             return operacion()
         except Exception as error:
             mensaje = str(error)
-            es_limite = "429" in mensaje or "RESOURCE_EXHAUSTED" in mensaje
+            sin_saldo = "402" in mensaje
+            es_limite = ("429" in mensaje or "RESOURCE_EXHAUSTED" in mensaje) and not sin_saldo
             if not es_limite or intento == max_intentos:
                 raise
             print(f"Limite de peticiones alcanzado. Reintento {intento} de {max_intentos - 1} en {espera} s ...")
