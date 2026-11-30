@@ -63,7 +63,9 @@ def responder(pregunta):
 
 
 def cotizar(guion_id):
-    guion = GUIONES.get(guion_id, SIN_GUION)
+    guion = GUIONES.get(guion_id)
+    if guion is None:
+        return None
     escenas = guion["escenas"]
     largas = sum(1 for duracion in escenas if duracion > 5)
     cortas = len(escenas) - largas
