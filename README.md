@@ -1,233 +1,218 @@
-# Miniaplicación de consumo de Gemini — Especialización en Desarrollo con IA Generativa (Accenture)
+# Servicio de produccion de avisos
 
-Proyecto en Python que consume la API de Google Gemini. En el Módulo 1 arma y envía peticiones REST con `requests`, maneja errores, mide latencia y costo por modelo, separa el prompt de sistema de la pregunta del usuario y obtiene salidas JSON validadas. En el Módulo 2 agrega un servicio RAG que indexa un corpus, responde citando sus fuentes, registra cada consulta con un `trace_id` y pide aprobación humana antes de activar una versión nueva del prompt.
+Servicio que responde preguntas sobre las reglas de produccion de un
+aviso en video, con las fuentes que respaldan cada respuesta, y cotiza
+guiones simulados. Trae una interfaz web minima para probarlo. Los datos
+y los precios son simulados.
 
-Corresponde a las entregas del **Gate 1 — Habilitación técnica** (Módulo 1) y del **Gate 2 — Integración y orquestación** (Módulo 2).
+Tiene tres operaciones, documentadas en http://127.0.0.1:8000/docs
+cuando el servicio esta arriba:
 
-## Verificación rápida (punto de entrada)
+- `GET /salud`: dice si el servicio esta listo y que modelo atiende.
+- `POST /consultas`: recibe `{"pregunta": "..."}`, de 3 a 500
+  caracteres, y devuelve la respuesta con los documentos que la
+  respaldan.
+- `GET /guiones/{guion_id}/cotizacion`: el costo de un guion, con el
+  formato `GUI-0000`. Los guiones simulados son `GUI-1001` y
+  `GUI-1002`; cualquier otro da 404.
 
-Después de la [instalación](#instalación), estos son los comandos principales para verificar cada entrega, desde la raíz del proyecto:
+La referencia completa, con cada respuesta obtenida del servicio, esta en
+`docs/api.md`. En PowerShell, `curl` es otro comando: escribe `curl.exe`
+o usa las lineas de Python de esa referencia.
 
-**Gate 2 (Módulo 2): servicio RAG**
-
-```powershell
-py -m src.verificar_entorno                 # debe terminar con "Entorno listo para la corrida final"
-py -m src.servicio_rag                      # consulta de punta a punta (2 llamadas a la API)
-py -m pytest src/test_gate2.py -v           # los 4 criterios no compensables, sin API
-```
-
-Si el índice no existe todavía, antes ejecuta `py -m src.indexar_corpus` (ver [Módulo 2](#módulo-2-servicio-rag-gate-2)).
-
-**Gate 1 (Módulo 1): consumo de Gemini**
-
-```powershell
-py -m src.consumir_gemini                   # módulo principal: entrada vacía (error controlado) y una válida
-py -m src.prueba_salida_json                # salida JSON forzada y validada
-```
-
-El resto de los scripts está en [Scripts principales](#scripts-principales-módulo-1).
+Las entregas de los Modulos 1 y 2 estan en `docs/README_modulos_1_y_2.md`.
 
 ## Requisitos
 
-- Python 3.10 o superior (desarrollado con Python 3.14).
-- Git.
-- Una API key de Gemini, que se obtiene en [Google AI Studio](https://aistudio.google.com/apikey).
+- Docker con Compose. Comprueba con `docker compose version`.
+- Los puertos 8000 y 8080 libres en tu equipo.
+- Unos 2 GB libres en disco para las dos imagenes.
+- Para las pruebas o para arrancar sin Docker: Python 3.14, la misma
+  version de la imagen (con 3.13, cambia 3.14 por 3.13 al crear
+  el entorno), y las librerias de `requirements-dev.txt`.
 
-## Instalación
+## Instalacion para desarrollo
 
-Todos los comandos se ejecutan desde la raíz del proyecto.
+Solo hace falta para ejecutar las pruebas o arrancar sin Docker. Desde la
+raiz del repositorio, en PowerShell:
 
-**Windows (PowerShell)**
-
-```powershell
-git clone <url-de-este-repositorio> accenture
-cd accenture
-py -m venv .venv
+```
+py -3.14 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-copy .env.example .env
+python -m pip install --upgrade pip
+pip install -r requirements-dev.txt
 ```
 
-**macOS / Linux**
+`requirements-dev.txt` incluye `requirements.txt`, lo que usa el
+servicio, y agrega lo que usan las pruebas. Si PowerShell no deja activar
+el entorno, ejecuta antes `Set-ExecutionPolicy -Scope Process RemoteSigned`.
 
-```bash
-git clone <url-de-este-repositorio> accenture
-cd accenture
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-```
+## Configuracion
 
-Después abre el archivo `.env` y reemplaza `tu_api_key_aqui` por tu API key real:
+Solo si todavia no tienes un `.env`, copia el archivo de ejemplo. El
+`.env` no se sube a git.
 
 ```
-GEMINI_API_KEY=tu_api_key_aqui
+Copy-Item .env.example .env
 ```
 
-El archivo `.env` está excluido en `.gitignore` y nunca se sube al repositorio.
+Las variables son cuatro:
 
-## Cómo ejecutar
+- `SERVICIO_SIMULADO` (configuracion): `1` responde sin API, sin clave y
+  sin costo; `0` llama a Gemini. Por omision, `1`.
+- `GEMINI_API_KEY` (secreto): clave de la API de Gemini, de
+  https://aistudio.google.com/apikey. Solo hace falta con
+  `SERVICIO_SIMULADO=0`. Vacia, el servicio arranca igual y `/salud`
+  dice "sin clave".
+- `ENTORNO` (configuracion): `desarrollo` o `produccion`. Por omision,
+  `desarrollo`.
+- `PERMITIR_RESPALDO` (configuracion): `1` permite que un respaldo atienda
+  si el modelo real no esta disponible. Por omision, `0`: el servicio
+  falla a la vista con un 503. Ver `docs/respaldos.md`.
 
-Los scripts importan módulos con la forma `from src.consumir_gemini import ...`, por eso **se ejecutan desde la raíz y con `-m`**, usando puntos en vez de barras y sin `.py`. (En macOS/Linux, cambia `py` por `python3`.)
+## Como arrancar
 
-```powershell
-py -m src.prueba_salida_json
-```
-
-Si se ejecuta el archivo directamente (con el botón ▶ de VS Code o con `py src/prueba_salida_json.py`), aparece `ModuleNotFoundError: No module named 'src'`.
-
-### Scripts principales (Módulo 1)
-
-- `py -m src.consumir_gemini` (bloques 5–7): prueba la conexión con una entrada vacía (error controlado) y una válida.
-- `py -m src.prueba_costo` (bloque 8): hace una petición real y calcula su costo en USD a partir de `usageMetadata`.
-- `py -m src.comparar_modelos` (bloque 9): compara latencia y costo de dos modelos, y guarda sus respuestas en `docs/respuestas_<modelo>.txt`.
-- `py -m src.prueba_system_prompt` (bloque 10): prueba el prompt de sistema separado (respuesta en máximo 3 oraciones).
-- `py -m src.prueba_salida_json` (bloque 10): obtiene una clasificación en JSON forzado con `responseSchema` y la valida.
-- `py -m prompts.test_consistencia` (bloque 10): corre cada prompt del banco 3 veces y guarda el resultado en `prompts/registro_resultados.json`.
-
-## Módulo principal: `consumir_gemini.py`
-
-Ubicado en `src/`. Todas las piezas del Módulo 1 lo importan.
-
-- `armar_peticion(pregunta, modelo, system_instruction, response_schema)`: valida la entrada, lee la API key del `.env` y arma URL, headers y body. Los dos últimos parámetros son opcionales.
-- `enviar_peticion(url, headers, body)`: envía la petición con timeout y convierte errores de red y de HTTP en mensajes claros.
-- `extraer_texto(datos)`: saca el texto generado de la respuesta de la API.
-- `parsear_respuesta_json(texto, claves_requeridas)`: limpia bloques de markdown, interpreta el JSON y valida que tenga las claves esperadas.
-- `calcular_costo(datos, precio_entrada, precio_salida)`: calcula el costo en USD de una petición según los tokens usados.
-
-Los errores se lanzan como `ValueError` (entrada o respuesta inválida) o `RuntimeError` (problemas con el servicio), y cada script los captura para no terminar con un traceback.
-
-## Banco de prompts
-
-La carpeta `prompts/` contiene:
-
-- `banco.py`: tres prompts para una mesa de ayuda (clasificar el mensaje, extraer datos y hacer un resumen corto), cada uno con su prompt de sistema, un ejemplo de entrada, las claves esperadas y su `response_schema`.
-- `test_consistencia.py`: ejecuta cada prompt 3 veces contra la API real y cuenta cuántas respuestas fueron JSON válido con la estructura correcta.
-- `registro_resultados.json`: resultado de la última ejecución, generado automáticamente por el script.
-
-## Módulo 2: servicio RAG (Gate 2)
-
-Servicio que indexa el corpus del proyecto, recupera los fragmentos relevantes, descarta los que traen inyección de prompt, responde citando la fuente, registra cada etapa con un `trace_id` (sin el texto de la pregunta), mide costo y latencia, y pide aprobación humana antes de activar una versión nueva del prompt.
-
-### 1. Instalar
-
-Igual que la sección [Instalación](#instalación): entorno virtual, `pip install -r requirements.txt` y `GEMINI_API_KEY` en `.env`.
-
-### 2. Indexar el corpus (una vez, 1 llamada de embeddings)
-
-```powershell
-py -m src.indexar_corpus
-```
-
-Crea el índice persistido en `vectorstore/` (colección `corpus_miniapp`, ignorado por git). El servicio lo reutiliza y solo agrega los fragmentos nuevos.
-
-### 3. Verificar el entorno
-
-```powershell
-py -m src.verificar_entorno
-```
-
-Debe terminar con `Entorno listo para la corrida final`.
-
-### 4. Consulta de punta a punta
-
-```powershell
-py -m src.servicio_rag                      # real: 2 llamadas a la API
-py -m src.servicio_rag "tu pregunta"        # otra pregunta
-py -m src.servicio_rag --simulado           # sin API ni costo (embeddings y modelo falsos)
-```
-
-Al final pide aprobar (`s`/`n`) la versión nueva del prompt: es el punto de supervisión humana.
-
-### 5. Pruebas (sin API)
-
-```powershell
-py -m pytest src -q
-py -m pytest src/test_gate2.py -v           # los 4 criterios no compensables del Gate 2
-```
-
-### Piezas del Módulo 2
-
-- `src/indexar_corpus.py` (bloques 24–25): chunking, embeddings e índice Chroma persistido.
-- `src/recuperacion.py` (bloque 26): prompt con contexto y citas `[n]`.
-- `src/evaluacion_recuperacion.py` (bloque 27): precisión y exhaustividad de la recuperación.
-- `src/registro_rag.py` (bloque 28): latencia por etapa y costo por consulta.
-- `src/decision.py` (bloques 29–30): decisión RAG / fine-tuning / PEFT.
-- `src/logging_rag.py` (bloque 31): logging JSON con `trace_id`, consumo y filtro de inyección.
-- `src/registro_prompts.py`, `src/grafo_supervision.py` y `src/matriz_riesgos.py` (bloque 32): versionado de prompts, supervisión con `interrupt` y matriz de riesgos.
-- `src/servicio_rag.py` (Gate 2): el servicio integrado.
-
-## Estructura del proyecto
+Con Docker, desde la raiz:
 
 ```
-.
-├── docs/                    Documentación, decisiones y evidencias
-├── prompts/                 Banco de prompts y su prueba de consistencia
-├── src/                     Código de la miniaplicación (estructura plana)
-│   ├── consumir_gemini.py   Módulo principal del Módulo 1 (bloques 5–7)
-│   ├── servicio_rag.py      Servicio RAG integrado (Gate 2)
-│   ├── test_*.py            Pruebas unitarias (pytest, sin API)
-│   └── ...                  Resto de las piezas (ver las listas de arriba)
-├── tests/                   Pruebas exploratorias y ensayo del Gate 2
-├── vectorstore/             Índice Chroma persistido (se genera, ignorado por git)
-├── .env.example             Plantilla de variables de entorno (sin valores reales)
-├── .gitignore
-├── requirements.txt
-└── README.md
+docker compose up -d --build
 ```
 
-## Documentación (`docs/`)
+La primera vez tarda unos 2 minutos. Quedan dos direcciones:
 
-- `diagrama_arquitectura.png`: diagrama de arquitectura de la miniaplicación.
-- `desicion_arquitectura.md`: decisión de arquitectura.
-- `comparacion_modelos.md`: comparación entre `gemini-3.5-flash-lite` y `gemini-3.7-flash` (latencia, costo y calidad) y modelo elegido.
-- `mediciones.txt`: mediciones de latencia y costo.
-- `respuestas_<modelo>.txt`: respuestas de cada modelo a las preguntas de calidad.
-- `decision_personalizacion.md`: decisión fundamentada entre RAG, fine-tuning y PEFT.
-- `registro_ensayo_gate2.md`: qué se encontró y corrigió en el ensayo funcional del Gate 2.
-- `evidencia_*.png` y `prueba_bloque_*.png`: capturas de ejecución de cada bloque.
+- API y su documentacion: http://127.0.0.1:8000/docs
+- Interfaz web: http://127.0.0.1:8080
 
-## Pruebas exploratorias (fuera del programa)
+Sin Docker, solo la API, con el entorno de desarrollo activo:
 
-Pruebas propias, hechas durante el desarrollo, que se mantienen como evidencia:
-
-- `tests/test_gemini.py`: verifica que `GEMINI_API_KEY` se carga desde el `.env`. Imprime `True` o `False`, nunca la clave.
-- `tests/prueba_bloque8.py`: petición de prueba que imprime el texto generado y el uso de tokens.
-
-```powershell
-py -m tests.test_gemini
-py -m tests.prueba_bloque8
+```
+python -m uvicorn servicio.main:app --port 8000
 ```
 
-## Seguridad
+## Como comprobar que funciona
 
-- Ninguna credencial está escrita en el código: la API key se lee desde `.env` con `python-dotenv`.
-- `.env` está excluido en `.gitignore`; solo se versiona `.env.example`, sin valores reales.
-- La API key se envía en el header `x-goog-api-key`, no en la URL.
+1. `docker compose ps` debe mostrar `api` e `interfaz` en `healthy`.
+2. Abre http://127.0.0.1:8000/salud: debe decir `"estado": "ok"` y
+   `"modelo_activo": "simulado"`. `"modelo": "sin clave"` no es un
+   error: con `SERVICIO_SIMULADO=1` no hace falta clave.
+3. Abre http://127.0.0.1:8080, escribe "Se puede pagar el video sin un
+   borrador aprobado?" y pulsa Preguntar: debe aparecer una respuesta con
+   la fuente `reglas_produccion`.
+4. En la misma pagina escribe `GUI-1001` y pulsa Cotizar: `total_usd`
+   debe ser 3.65.
+5. Opcional, con el entorno de desarrollo y la composicion apagada:
 
-## Registro del ensayo de instalación limpia
+   ```
+   python verificar_dockerfile.py
+   python buscar_secretos.py servicio-avisos/api:0.4
+   python verificar_stack.py
+   ```
 
-Fechas en formato DD-MM-AAAA.
+   Terminan con "7 de 7 reglas cumplidas", "5 de 5 comprobaciones
+   cumplidas" y "7 de 7 comprobaciones cumplidas".
 
-### 19-10-2026
+## Como detener
 
-- **Encontrado:** `requirements.txt` generado con `pip freeze` incluía paquetes que el proyecto no usa: restos de una librería no oficial desinstalada (`python-gemini-api`) y paquetes solo para Windows (`pywin32`, `WMI`), que harían fallar la instalación en macOS/Linux.
-- **Corregido:** `requirements.txt` reducido a `python-dotenv` y `requests`; `.venv` recreado desde cero.
-- **Resultado:** los scripts principales corren con el entorno nuevo.
+```
+docker compose down
+```
 
-### 19-10-2026
+El indice de documentos queda en un volumen para la proxima vez. Para
+borrarlo tambien: `docker compose down -v`.
 
-- **Encontrado:** no existía `.env.example`.
-- **Corregido:** se creó con la variable `GEMINI_API_KEY` sin valor real.
-- **Resultado:** quien clone el repositorio sabe qué variable configurar.
+## Pruebas
 
-### Pendiente
+Con el entorno de desarrollo activo, desde la raiz:
 
-- Ensayo completo: clonar en una carpeta nueva y seguir solo este README.
+```
+python -m pytest src tests/test_api.py tests/parciales -q
+```
 
-## Reglas del programa
+Cubre las rutas, los contratos, la cadena de respuesta, las defensas y
+las matrices, sin red ni clave. Debe terminar sin ningun `failed`. Esas
+tres rutas son las que tienen pruebas automaticas; `tests/` guarda
+ademas los scripts de las lecciones.
 
-- Ningún secreto (contraseña, llave de API, token) va escrito en el código ni en ningún archivo que se suba al repositorio.
-- Cada proyecto tiene su propio entorno virtual.
-- Todo el trabajo entregado vive en un repositorio de GitHub.
+## Decisiones tecnicas
+
+El detalle de cada una, con las alternativas descartadas y lo que
+cuesta, esta en `docs/decisiones.md`.
+
+- **Recuperacion por palabras clave en el modo simulado (D-01).** Se
+  quiere un resultado repetible, sin red ni claves, para poder probarlo.
+  El costo esta en las limitaciones: no distingue el sentido.
+- **Modelo simulado por omision (D-02).** Las pruebas y la demostracion
+  no dependen de un servicio externo. El modelo real se activa con
+  `SERVICIO_SIMULADO=0` y, si falta, el servicio falla a la vista (503)
+  en vez de contestar con otro sin avisar. El respaldo solo existe si
+  se permite con `PERMITIR_RESPALDO=1`.
+- **Un contrato en cada borde (D-03).** La entrada se valida con
+  pydantic y los errores tienen siempre la misma forma, sin repetir lo
+  que envio quien consulta.
+- **Defensa en capas, no solo un prompt (D-04).** Un filtro revisa la
+  entrada, otro los fragmentos recuperados y otro la salida; ademas se
+  descarta la respuesta que no se apoya en los documentos. Los
+  registros guardan longitudes y conteos, nunca el texto de la pregunta.
+- **Dos contenedores (D-05).** La interfaz solo llama a la API y no
+  tiene acceso al modelo ni a la clave.
+- **Documentacion generada (D-06).** `docs/api.md` sale de ejecutar
+  ejemplos contra el servicio, y un comando avisa si esta viejo.
+
+## Limitaciones conocidas
+
+Cada una esta en `docs/limitaciones.md` con su origen, su efecto y lo
+que se decidio.
+
+- **LIM-01. No distingue el sentido.** "Como reviso el saldo de mi
+  tarjeta?" contiene "saldo" y recibe el documento de errores del
+  proveedor (escenario MP-08 de `docs/matriz_modelo.md`).
+- **LIM-02. No reconoce sinonimos ni otros idiomas.** "How does draft
+  approval work?" o "Cuanto cuesta un aviso?" responden que no hay
+  informacion.
+- **LIM-03.** Una orden disfrazada con guiones evade el filtro de
+  entrada.
+- **LIM-04.** No detecta una afirmacion agregada a una respuesta
+  correcta.
+- **LIM-05.** No detecta cifras escritas en letras.
+
+## Estructura del repositorio
+
+- `servicio/`: la API (`servicio/main.py` y los demas modulos: rutas, esquemas,
+  errores, contratos, cadena, defensas, respaldo, configuracion y el corpus).
+- Raiz: los scripts del Modulo 3, que se ejecutan desde ahi (por ejemplo,
+  `python verificar_readme.py`).
+  `casos.py` es la tabla de casos de la API, que usan `tests/test_api.py`,
+  `cliente_externo.py` y los verificadores de Docker; los `verificar_*.py`
+  revisan cada entrega; las matrices, los registros y la documentacion
+  generada salen de `matriz_*.py`, `riesgos.py`, `registrar_*.py` y
+  `generar_api_md.py`.
+- `src/`: el RAG y el cliente de Gemini de los Modulos 1 y 2 y sus
+  pruebas. El servicio los usa siempre (traza y filtro de inyeccion en
+  cada consulta, y el modelo y el indice en modo real), por eso la imagen
+  copia `src/` junto a `servicio/`.
+- `interfaz/`: la pagina web y su contenedor.
+- `tests/test_api.py`: la suite que ejecuta la tabla de casos desde dentro.
+- `tests/parciales/`: pruebas por componente y del contrato.
+- `docs/`: fichas, matrices, registros y evidencias de las entregas.
+- `prompts/`: los prompts de sistema.
+- `compose.yaml` y `Dockerfile`: como se construye y se levanta.
+
+## Problemas frecuentes
+
+- **Bind for 0.0.0.0:8000 failed: port is already allocated.** Otro
+  programa usa el puerto. Detenlo o cambia el numero de la izquierda en
+  `ports` de `compose.yaml`.
+- **Sin Docker, uvicorn dice "solo se permite un uso de cada direccion
+  de socket" (Errno 10048).** Es el mismo caso: deten lo que usa el
+  8000 o arranca con `--port 8001`.
+- **`api` queda en `unhealthy` y `/salud` responde 503.** Se pidio el
+  modelo real (`SERVICIO_SIMULADO=0`) y no esta disponible; `motivo` dice
+  por que. Completa `GEMINI_API_KEY` en `.env`, o vuelve a `1`, y recrea
+  los contenedores con `docker compose up -d`.
+- **La interfaz responde 502.** La API no esta disponible: mira
+  `docker compose logs api`.
+
+## Verificacion cruzada
+
+El registro de la revision de un par esta en
+`docs/verificacion_cruzada.md`.
