@@ -1,5 +1,6 @@
 import os
 
+from src import api_config
 from src.corpus_avisos import CORPUS_AVISOS
 
 PRECIOS = {  # en dolares, simulados
@@ -25,7 +26,7 @@ _dependencias = None
 def _obtener_dependencias():
     global _dependencias
     if _dependencias is None:
-        if os.environ.get("SERVICIO_SIMULADO") == "1":
+        if api_config.modo_simulado():
             from src.recuperador_simulado import (
                 ModeloQueCita,
                 RecuperadorSimulado,
@@ -37,7 +38,8 @@ def _obtener_dependencias():
                 "indice_simulado",
             )
             return _dependencias
-
+        
+        api_config.clave_modelo()
         from langchain_chroma import Chroma
 
         from src.cadena_tres_pasos import construir_modelo

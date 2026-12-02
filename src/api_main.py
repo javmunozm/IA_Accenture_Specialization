@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Path
 
-from src import api_logica
+from src import api_config, api_logica
 from src.api_errores import registrar
 from src.api_esquemas import Consulta, Cotizacion, ErrorRespuesta, Respuesta
 
@@ -20,11 +20,25 @@ ERRORES= {
         "description": "El recurso no existe.",
     },
     422: {"model": ErrorRespuesta, "description": "Entrada invalida."},
+    503: {
+        "model": ErrorRespuesta,
+        "description": "El modelo no esta disponible.",
+    },
 }
 
 @app.get("/salud", tags=["sistema"], summary="Comprobar el servicio")
 def salud():
-    return {"estado": "ok"}
+    if api_config.modo_simulado():
+        modelo = "simulado"
+    elif api_config.modelo_configurado():
+        modelo = "configurado"
+    else:
+        modelo = "sin clave"
+    return {
+        "estado": "ok",
+        "entorno": api_config.entorno(),
+        "modelo": modelo,
+    }
 
 
 @app.post(
@@ -32,10 +46,9 @@ def salud():
     response_model=Respuesta,
     tags=["consultas"],
     summary="Consultar los documentos",
-    responses={422:ERRORES[422]},
+    responses={422: ERRORES[422], 503: ERRORES[503]},
 )
 def consultar(consulta: Consulta):
-    """Devuelve la respuesta y los documentos que la respaldan."""
     texto, fuentes = api_logica.responder(consulta.pregunta)
     return Respuesta(respuesta=texto, fuentes=fuentes)
 
@@ -45,7 +58,7 @@ def consultar(consulta: Consulta):
     response_model=Cotizacion,
     tags=["cotizaciones"],
     summary="Cotizar un guion",
-    responses=ERRORES,
+    responses={404: ERRORES[404], 422: ERRORES[422]},
 )
 def cotizar_guion(guion_id: Annotated[
         str,
@@ -56,7 +69,6 @@ def cotizar_guion(guion_id: Annotated[
         ),
     ],
     ):
-    """Devuelve el costo del aviso con su desglose (precios simulados)."""
     cotizacion = api_logica.cotizar(guion_id)
     if cotizacion is None:
         raise HTTPException(404, f"No existe el guion {guion_id}.")

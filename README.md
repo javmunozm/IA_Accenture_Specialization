@@ -62,7 +62,7 @@ cp .env.example .env
 Después abre el archivo `.env` y reemplaza `tu_api_key_aqui` por tu API key real:
 
 ```
-GEMINI_API_KEY=tu_api_key_aqui
+GEMINI_API_KEY=
 ```
 
 El archivo `.env` está excluido en `.gitignore` y nunca se sube al repositorio.
