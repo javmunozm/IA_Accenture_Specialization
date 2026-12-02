@@ -1,0 +1,28 @@
+name: servicio-avisos
+
+services:
+  api:
+    build: .
+    image: servicio-avisos/api:0.3
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ENTORNO: ${ENTORNO:-desarrollo}
+      SERVICIO_SIMULADO: ${SERVICIO_SIMULADO:-1}
+    ports:
+      - "8000:8000"
+    volumes:
+      - indice:/app/vectorstore
+
+  interfaz:
+    build: ./interfaz
+    image: servicio-avisos/interfaz:0.1
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8080:8000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  indice:
