@@ -1,0 +1,13 @@
+*
+!requirements.txt
+!src
+.git
+.venv
+.venv-viejo
+**/__pycache__
+**/*.pyc
+.env
+**/.env
+tests
+docs
+src/test_*.py

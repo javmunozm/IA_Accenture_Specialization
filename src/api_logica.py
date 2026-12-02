@@ -23,34 +23,35 @@ _dependencias = None
 
 
 def _obtener_dependencias():
-    """Construye el indice y el modelo la primera vez que se necesitan."""
     global _dependencias
     if _dependencias is None:
+        if os.environ.get("SERVICIO_SIMULADO") == "1":
+            from src.recuperador_simulado import (
+                ModeloQueCita,
+                RecuperadorSimulado,
+            )
+
+            _dependencias = (
+                RecuperadorSimulado(CORPUS_AVISOS),
+                ModeloQueCita(),
+                "indice_simulado",
+            )
+            return _dependencias
+
         from langchain_chroma import Chroma
 
-        from src.servicio_rag import K, ModeloSimulado, actualizar_indice
+        from src.cadena_tres_pasos import construir_modelo
+        from src.indexar_corpus import CARPETA_VECTORSTORE, crear_embeddings
+        from src.servicio_rag import K, actualizar_indice
 
-        if os.environ.get("SERVICIO_SIMULADO") == "1":
-            from langchain_core.embeddings import DeterministicFakeEmbedding
-
-            vectorstore = Chroma(
-                collection_name="avisos_simulado",
-                embedding_function=DeterministicFakeEmbedding(size=768),
-            )
-            llm = ModeloSimulado("Segun los documentos, esto es lo que aplica [1].")
-        else:
-            from src.cadena_tres_pasos import construir_modelo
-            from src.indexar_corpus import CARPETA_VECTORSTORE, crear_embeddings
-
-            vectorstore = Chroma(
-                collection_name=COLECCION_AVISOS,
-                embedding_function=crear_embeddings(),
-                persist_directory=CARPETA_VECTORSTORE,
-            )
-            llm = construir_modelo()
+        vectorstore = Chroma(
+            collection_name=COLECCION_AVISOS,
+            embedding_function=crear_embeddings(),
+            persist_directory=CARPETA_VECTORSTORE,
+        )
         estado_indice, _ = actualizar_indice(vectorstore, corpus=CORPUS_AVISOS)
         retriever = vectorstore.as_retriever(search_kwargs={"k": K})
-        _dependencias = (retriever, llm, estado_indice)
+        _dependencias = (retriever, construir_modelo(), estado_indice)
     return _dependencias
 
 

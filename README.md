@@ -44,7 +44,7 @@ git clone <url-de-este-repositorio> accenture
 cd accenture
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 copy .env.example .env
 ```
 
@@ -55,7 +55,7 @@ git clone <url-de-este-repositorio> accenture
 cd accenture
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 cp .env.example .env
 ```
 
@@ -112,7 +112,7 @@ Servicio que indexa el corpus del proyecto, recupera los fragmentos relevantes, 
 
 ### 1. Instalar
 
-Igual que la sección [Instalación](#instalación): entorno virtual, `pip install -r requirements.txt` y `GEMINI_API_KEY` en `.env`.
+Igual que la sección [Instalación](#instalación): entorno virtual, `pip install -r requirements-dev.txt` y `GEMINI_API_KEY` en `.env`.
 
 ### 2. Indexar el corpus (una vez, 1 llamada de embeddings)
 
