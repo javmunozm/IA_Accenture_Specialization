@@ -3,9 +3,9 @@ import uuid
 from contextlib import contextmanager
 
 from src.corpus_avisos import CORPUS_AVISOS
+from src.api_contratos import Fragmento, exigir
 
-
-PALABRAS = {  # palabras clave de cada documento
+PALABRAS = {  # palabras clave de cada documento...
     "reglas_produccion": ("borrador", "orden"),
     "estrategia_costos": ("cotiza", "costo"),
     "guia_voz": ("voz", "modismo"),
@@ -90,6 +90,7 @@ def ejecutar(pregunta, modelo=None, recuperador=None):
     with traza() as registrar:
         registrar("consulta_recibida", pregunta_len=len(pregunta))
         recuperados = recuperador(pregunta)
+        exigir(list[Fragmento], recuperados, "recuperar")
         fragmentos = sin_sospechosos(recuperados)
         registrar(
             "documentos_recuperados",
@@ -98,6 +99,7 @@ def ejecutar(pregunta, modelo=None, recuperador=None):
         )
         prompt = construir_prompt(pregunta, fragmentos)
         texto = modelo.generar(prompt)
+        exigir(str, texto, "generar")
         respuesta = empaquetar(texto, fragmentos)
         registrar("respuesta_lista", n_fuentes=len(respuesta[1]))
         return respuesta
