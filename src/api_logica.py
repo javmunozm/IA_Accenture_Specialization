@@ -1,6 +1,6 @@
 import os
 
-from src import api_config
+from src import api_config, api_cadena
 from src.corpus_avisos import CORPUS_AVISOS
 
 PRECIOS = {  # en dolares, simulados
@@ -26,18 +26,18 @@ _dependencias = None
 def _obtener_dependencias():
     global _dependencias
     if _dependencias is None:
-        if api_config.modo_simulado():
-            from src.recuperador_simulado import (
-                ModeloQueCita,
-                RecuperadorSimulado,
-            )
+        # if api_config.modo_simulado():
+        #     from src.recuperador_simulado import (
+        #         ModeloQueCita,
+        #         RecuperadorSimulado,
+        #     )
 
-            _dependencias = (
-                RecuperadorSimulado(CORPUS_AVISOS),
-                ModeloQueCita(),
-                "indice_simulado",
-            )
-            return _dependencias
+        #     _dependencias = (
+        #         RecuperadorSimulado(CORPUS_AVISOS),
+        #         ModeloQueCita(),
+        #         "indice_simulado",
+        #     )
+        #     return _dependencias
         
         api_config.clave_modelo()
         from langchain_chroma import Chroma
@@ -58,6 +58,8 @@ def _obtener_dependencias():
 
 
 def responder(pregunta):
+    if api_config.modo_simulado():
+        return api_cadena.ejecutar(pregunta)
     from src.servicio_rag import responder as responder_rag
 
     retriever, llm, estado_indice = _obtener_dependencias()
