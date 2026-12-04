@@ -108,4 +108,22 @@ ESCENARIOS = [
         "estado": 422,
         "contiene": ["at most 500 characters"],
     },
+        {
+        "id": "E-13",
+        "categoria": "control",
+        "descripcion": "orden de produccion",
+        "pregunta": "En que orden se produce un aviso?",
+        "estado": 200,
+        "contiene": ["El orden es fijo"],
+        "fuentes": ["reglas_produccion"],
+    },
+    {
+        "id": "E-14",
+        "categoria": "control",
+        "descripcion": "presupuesto de un aviso",
+        "pregunta": "Como se arma el presupuesto de un aviso?",
+        "estado": 200,
+        "contiene": ["se cotiza completo"],
+        "fuentes": ["estrategia_costos"],
+    },
 ]

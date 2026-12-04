@@ -7,7 +7,7 @@ from src.corpus_avisos import CORPUS_AVISOS
 
 PALABRAS = {  # palabras clave de cada documento...
     "reglas_produccion": ("borrador", "orden"),
-    "estrategia_costos": ("cotiza", "costo"),
+    "estrategia_costos": ("cotiza", "costo", "presupuest"),
     "guia_voz": ("voz", "modismo"),
     "patrones_imagen": ("imagen","imágen", "personaje"),
     "formatos_entrega": ("formato", "entreg"),

@@ -31,3 +31,8 @@ def test_contrato_cada_fragmento_tiene_fuente_y_texto():
 def test_imagenes_con_tilde_trae_los_patrones_de_imagen():
     fragmentos = recuperar("Cuantas imágenes se generan por escena?")
     assert [f["fuente"] for f in fragmentos] == ["patrones_imagen"]
+
+
+def test_presupuesto_trae_la_estrategia_de_costos():
+    fragmentos = recuperar("Como se arma el presupuesto de un aviso?")
+    assert [f["fuente"] for f in fragmentos] == ["estrategia_costos"]
