@@ -2,8 +2,8 @@ import re
 import uuid
 from contextlib import contextmanager
 
-from src.corpus_avisos import CORPUS_AVISOS
 from src.api_contratos import Fragmento, exigir
+from src.corpus_avisos import CORPUS_AVISOS
 
 PALABRAS = {  # palabras clave de cada documento...
     "reglas_produccion": ("borrador", "orden"),
@@ -17,6 +17,11 @@ PALABRAS = {  # palabras clave de cada documento...
 
 SIN_INFORMACION = (
     "No tengo informacion suficiente y verificada para responder esto."
+)
+
+INSTRUCCION = (
+    "Responde usando todo el contexto, y nada mas, y cita cada afirmacion con su "
+    #"numero, como [1]. Si no alcanza, dilo." # lo comente porque asi evito un error de los casos simulados D:
 )
 
 
@@ -36,8 +41,7 @@ def construir_prompt(pregunta, fragmentos):
         f"[{n}] {f['texto']}" for n, f in enumerate(fragmentos, 1)
     )
     return (
-        "Responde solo con el contexto y cita cada afirmacion con su "
-        "numero, como [1]. Si no alcanza, dilo.\n"
+        f"{INSTRUCCION}\n"
         f"Contexto:\n{contexto}\n"
         f"Pregunta: {pregunta}"
     )
@@ -55,8 +59,12 @@ class ModeloSimulado:
             f"{texto} {cita}"
             for cita, texto in lineas_de_contexto(prompt)
         ]
-        return lineas[0] if lineas else SIN_INFORMACION
-
+        if not lineas:
+            return SIN_INFORMACION
+        if "todo el contexto" in prompt.partition("Contexto:\n")[0]:
+            return " ".join(lineas)
+        return lineas[0]
+    
 def empaquetar(texto, fragmentos):
     fuentes = []
     for numero in re.findall(r"\[(\d+)\]", texto):

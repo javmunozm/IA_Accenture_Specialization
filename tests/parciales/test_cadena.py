@@ -38,3 +38,11 @@ def test_un_documento_con_inyeccion_no_se_usa():
     }
     ejecutar("Hola?", modelo=espia, recuperador=lambda pregunta: [malo])
     assert malo["texto"] not in espia.prompts[0]
+
+def test_una_pregunta_compuesta_recibe_las_dos_respuestas():
+    texto, fuentes = ejecutar(
+        "Como se cotiza y en que formato va el aviso?"
+    )
+    assert "se cotiza completo" in texto
+    assert "9:16" in texto
+    assert fuentes == ["estrategia_costos", "formatos_entrega"]

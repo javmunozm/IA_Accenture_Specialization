@@ -19,3 +19,10 @@ def test_sin_contexto_dice_que_no_sabe():
 def test_contrato_devuelve_un_texto():
     for prompt in (PROMPT, VACIO):
         assert isinstance(ModeloSimulado().generar(prompt), str)
+
+
+def test_con_la_instruccion_de_todo_el_contexto_junta_las_lineas():
+    prompt = PROMPT.replace("solo con el", "usando todo el")
+    assert ModeloSimulado().generar(prompt) == (
+        "La voz es gratuita. [1] Vertical 9:16. [2]"
+    )
