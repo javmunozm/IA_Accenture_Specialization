@@ -33,7 +33,7 @@ def seccion(texto, titulo):
 
 
 def git(*args):
-    r = subprocess.run(
+    r = subprocess.run(  # noqa: PLW1510
         ["git", *args],
         capture_output=True,
         text=True,
