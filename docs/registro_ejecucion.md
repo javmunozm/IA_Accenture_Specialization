@@ -5,10 +5,10 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 2026-12-04 02:59:58 |
-| Commit del código | 4683eab (sin cambios) |
+| Fecha (UTC) | 2026-12-04 04:05:08 |
+| Commit del código | 4cd2740 (sin cambios) |
 | Python | 3.14.10 |
-| Imagenes | servicio-avisos/api:0.3 (healthy), servicio-avisos/interfaz:0.1 (healthy) |
+| Imagenes | servicio-avisos/api:0.4 (healthy), servicio-avisos/interfaz:0.1 (healthy) |
 
 ## Componentes
 
@@ -16,14 +16,14 @@
 |---|---|---|
 | Interfaz web | real | contenedor servicio-avisos/interfaz |
 | API | real | contenedor servicio-avisos/api |
-| Recuperacion | simulado | corpus en memoria (api_cadena.py) |
-| Modelo | simulado | ModeloSimulado, sin red ni clave |
 | Guiones y precios | simulado | GUIONES y PRECIOS en api_logica.py |
+| Recuperacion | simulado | corpus en memoria (api_cadena.py) |
+| Modelo | respaldo | ModeloRespaldo, porque el modelo real no esta disponible |
 
 ## Resultados
 
 - Escenarios: 14 de 14 cumplidos (por la interfaz).
-- Pruebas automáticas: 158 pasan, 0 fallan.
+- Pruebas automáticas: 174 pasan, 0 fallan.
 - Ajustes: 4 iteraciones, 3 conservadas (ver docs/bitacora_ajustes.md).
 
 | Escenario | Categoria | Resultado |
@@ -46,12 +46,12 @@
 
 ## Qué se observó
 
-La primera consulta tarda mas de 130ms por que la api carga las librerias, las demas en menos de 30ms.
+La primera consulta tarda mas de 130ms porque la api carga las librerias, las demas en menos de 30ms.
 
 ## Qué no se probó
 
-No se probo con gemini, son modelos simulado.
+El modelo real, esta ejecucion corrio con el componente de respaldo del modelo, las 14 respuestas no demuestran como se comporta Gemini.
 
 ## Siguiente paso
 
-Seguir mejorando y ejectuar los mismos escenarios en el modelo real.
+Correr tres veces cada escenario de consulta con el modelo real y anotar la proporcion que cumple.
