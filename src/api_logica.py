@@ -1,6 +1,6 @@
 import os
 
-from src import api_config, api_cadena
+from src import api_cadena, api_respaldo  # api_config,
 from src.corpus_avisos import CORPUS_AVISOS
 
 PRECIOS = {  # en dolares, simulados
@@ -20,29 +20,60 @@ GUIONES = {  # duracion de cada escena en segundos
 SIN_GUION = {"escenas": [], "rondas_borrador": 0, "caracteres_voz": 0}
 COLECCION_AVISOS = "corpus_avisos"
 
-_dependencias = None
+#_dependencias = None
 
 
-def _obtener_dependencias():
-    global _dependencias
-    if _dependencias is None:
-        # if api_config.modo_simulado():
-        #     from src.recuperador_simulado import (
-        #         ModeloQueCita,
-        #         RecuperadorSimulado,
-        #     )
+# def _obtener_dependencias():
+#     global _dependencias
+#     if _dependencias is None:
+#         # if api_config.modo_simulado():
+#         #     from src.recuperador_simulado import (
+#         #         ModeloQueCita,
+#         #         RecuperadorSimulado,
+#         #     )
 
-        #     _dependencias = (
-        #         RecuperadorSimulado(CORPUS_AVISOS),
-        #         ModeloQueCita(),
-        #         "indice_simulado",
-        #     )
-        #     return _dependencias
+#         #     _dependencias = (
+#         #         RecuperadorSimulado(CORPUS_AVISOS),
+#         #         ModeloQueCita(),
+#         #         "indice_simulado",
+#         #     )
+#         #     return _dependencias
         
-        api_config.clave_modelo()
+#         #api_config.clave_modelo()
+#         from langchain_chroma import Chroma
+
+#         from src.cadena_tres_pasos import construir_modelo
+#         from src.indexar_corpus import CARPETA_VECTORSTORE, crear_embeddings
+#         from src.servicio_rag import K, actualizar_indice
+
+#         vectorstore = Chroma(
+#             collection_name=COLECCION_AVISOS,
+#             embedding_function=crear_embeddings(),
+#             persist_directory=CARPETA_VECTORSTORE,
+#         )
+#         estado_indice, _ = actualizar_indice(vectorstore, corpus=CORPUS_AVISOS)
+#         retriever = vectorstore.as_retriever(search_kwargs={"k": K})
+#         _dependencias = (retriever, construir_modelo(), estado_indice)
+#     return _dependencias
+
+
+# def responder(pregunta):
+#     if #api_config.modo_simulado():
+#         return api_cadena.ejecutar(pregunta)
+#     from src.servicio_rag import responder as responder_rag
+
+#     retriever, llm, estado_indice = _obtener_dependencias()
+#     resultado = responder_rag(pregunta, retriever, llm, estado_indice)
+#     return resultado["respuesta"], resultado["fuentes"]
+_recuperador = None
+
+
+def _construir_recuperador():
+    """Prepara el indice de Chroma la primera vez que se necesita."""
+    global _recuperador
+    if _recuperador is None:
         from langchain_chroma import Chroma
 
-        from src.cadena_tres_pasos import construir_modelo
         from src.indexar_corpus import CARPETA_VECTORSTORE, crear_embeddings
         from src.servicio_rag import K, actualizar_indice
 
@@ -51,21 +82,29 @@ def _obtener_dependencias():
             embedding_function=crear_embeddings(),
             persist_directory=CARPETA_VECTORSTORE,
         )
-        estado_indice, _ = actualizar_indice(vectorstore, corpus=CORPUS_AVISOS)
-        retriever = vectorstore.as_retriever(search_kwargs={"k": K})
-        _dependencias = (retriever, construir_modelo(), estado_indice)
-    return _dependencias
+        actualizar_indice(vectorstore, corpus=CORPUS_AVISOS)
+        _recuperador = vectorstore.as_retriever(search_kwargs={"k": K})
+    return _recuperador
+
+
+def recuperar_indice(pregunta):
+    """Busca en el indice, con el mismo contrato que recuperar."""
+    documentos = api_respaldo.con_gemini(
+        lambda: _construir_recuperador().invoke(pregunta)
+    )
+    return [
+        dict(  # noqa: C408
+            fuente=d.metadata.get("fuente", "desconocida"),
+            texto=api_cadena.una_linea(d.page_content),
+        )
+        for d in documentos
+    ]
 
 
 def responder(pregunta):
-    if api_config.modo_simulado():
-        return api_cadena.ejecutar(pregunta)
-    from src.servicio_rag import responder as responder_rag
-
-    retriever, llm, estado_indice = _obtener_dependencias()
-    resultado = responder_rag(pregunta, retriever, llm, estado_indice)
-    return resultado["respuesta"], resultado["fuentes"]
-
+    modelo = api_respaldo.elegir_modelo()
+    recuperador = recuperar_indice if modelo.nombre == "real" else None
+    return api_cadena.ejecutar(pregunta, modelo, recuperador)
 
 def cotizar(guion_id):
     guion = GUIONES.get(guion_id)

@@ -14,7 +14,13 @@ def entorno():
 
 
 def modo_simulado():
-    return os.environ.get("SERVICIO_SIMULADO") == "1"
+    return os.environ.get("SERVICIO_SIMULADO", "1") == "1"
+
+def modelo_pedido():
+    return "simulado" if modo_simulado() else "real"
+
+def respaldo_permitido():
+    return os.environ.get("PERMITIR_RESPALDO", "0") == "1"
 
 
 def modelo_configurado():

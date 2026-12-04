@@ -25,10 +25,19 @@ COMPONENTES = [
         "contenedor servicio-avisos/interfaz",
     ),
     ("API", "real", "contenedor servicio-avisos/api"),
-    ("Recuperacion", "simulado", "corpus en memoria (api_cadena.py)"),
-    ("Modelo", "simulado", "ModeloSimulado, sin red ni clave"),
+    #("Recuperacion", "simulado", "corpus en memoria (api_cadena.py)"),
+    #("Modelo", "simulado", "ModeloSimulado, sin red ni clave"),
     ("Guiones y precios", "simulado", "GUIONES y PRECIOS en api_logica.py"),
 ]
+
+
+DETALLE_MODELO = {
+    "simulado": "ModeloSimulado, sin red ni clave",
+    "respaldo": "ModeloRespaldo, porque el modelo real no esta disponible",
+    "real": "modelo real de Gemini",
+    "ninguno": "ningun modelo disponible",
+}
+
 
 PARTE_MANUAL = """## Qué se observó
 
@@ -106,6 +115,22 @@ def iteraciones():
     return len(filas), conservadas
 
 
+def modelo_activo():
+    try:
+        datos = httpx2.get(
+            ee.DESTINOS["api"] + "/salud", timeout=5
+        ).json()
+    except (httpx2.HTTPError, ValueError):
+        return "desconocido"
+    return datos.get("modelo_activo", "desconocido")
+
+
+def recuperacion_activa(modelo):
+    if modelo == "real":
+        return ("Recuperacion", "real", "indice de Chroma")
+    return ("Recuperacion", "simulado", "corpus en memoria (api_cadena.py)")
+
+
 def zona_automatica():
     resultados = ee.correr("interfaz")
     cumplidos = sum(1 for r in resultados if not r["motivos"])
@@ -127,7 +152,13 @@ def zona_automatica():
         "| Componente | Modo | Detalle |",
         "|---|---|---|",
     ]
-    lineas += [f"| {c} | {m} | {d} |" for c, m, d in COMPONENTES]
+    modelo = modelo_activo()
+    detalle = DETALLE_MODELO.get(modelo, "no se pudo consultar")
+    filas = COMPONENTES + [
+        recuperacion_activa(modelo),
+        ("Modelo", modelo, detalle),
+    ]
+    lineas += [f"| {c} | {m} | {d} |" for c, m, d in filas]
     lineas += [
         "",
         "## Resultados",

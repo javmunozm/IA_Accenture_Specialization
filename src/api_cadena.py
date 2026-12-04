@@ -54,6 +54,8 @@ def lineas_de_contexto(prompt):
 
 class ModeloSimulado:
 
+    nombre = "simulado"
+    
     def generar(self, prompt):
         lineas = [
             f"{texto} {cita}"

@@ -24,7 +24,7 @@ Solo si todavia no tienes un `.env`, copia el archivo de ejemplo. El
 
     cp .env.example .env
 
-En Windows PowerShell el comando es el mismo. Las variables son tres:
+En Windows PowerShell el comando es el mismo. Las variables son cuatro:
 
 - `SERVICIO_SIMULADO` (configuracion): `1` responde sin API, sin clave y
   sin costo; `0` llama a Gemini. Por omision, `1`.
@@ -33,6 +33,10 @@ En Windows PowerShell el comando es el mismo. Las variables son tres:
   `SERVICIO_SIMULADO=0`. Vacia, el servicio arranca igual.
 - `ENTORNO` (configuracion): `desarrollo` o `produccion`. Por omision,
   `desarrollo`.
+- `PERMITIR_RESPALDO` (configuracion): `1` permite que un respaldo atienda
+  si el modelo real no esta disponible. Por omision, `0`: el servicio
+  falla a la vista. Ver `docs/respaldos.md`.
+
 
 ## Cómo arrancar
 
@@ -47,7 +51,7 @@ las librerias). Cuando termine, la solucion queda en estas direcciones:
 ## Cómo comprobar que funciona
 
 1. `docker compose ps` debe mostrar `api` e `interfaz` en `healthy`.
-2. Abre http://127.0.0.1:8000/salud: debe decir `"modelo":"simulado"`.
+2. Abre http://127.0.0.1:8000/salud: debe decir `"modelo_activo":"simulado"`.
 3. Abre http://127.0.0.1:8080, escribe "Se puede pagar el video sin un
    borrador aprobado?" y pulsa Preguntar: debe aparecer una respuesta con
    la fuente `reglas_produccion`.
@@ -58,7 +62,7 @@ las librerias). Cuando termine, la solucion queda en estas direcciones:
    composicion.
 
        python -m src.verificar_dockerfile
-       python -m src.buscar_secretos servicio-avisos/api:0.3
+       python -m src.buscar_secretos servicio-avisos/api:0.4
        python -m src.verificar_stack
 
    Terminan con "7 de 7 reglas cumplidas", "5 de 5 comprobaciones
@@ -76,10 +80,10 @@ borrarlo tambien: `docker compose down -v`.
 - **Bind for 0.0.0.0:8000 failed: port is already allocated.** Otro
   programa usa el puerto. Detenlo o cambia el numero de la izquierda en
   `ports` de `compose.yaml`.
-- **`/salud` dice "sin clave".** `SERVICIO_SIMULADO` es `0` y falta
-  `GEMINI_API_KEY` en `.env`. Completala y recrea los contenedores con
-  `docker compose up -d`.
-- **`/consultas` responde 503.** Es el mismo caso: falta la clave.
+- **`api` queda en `unhealthy` y `/salud` responde 503.** Se pidio el
+  modelo real (`SERVICIO_SIMULADO=0`) y no esta disponible; `motivo` dice
+  por que. Completa `GEMINI_API_KEY` en `.env`, o vuelve a `1`, y recrea
+  los contenedores con `docker compose up -d`.
 - **La interfaz responde 502.** La API no esta disponible: mira
   `docker compose logs api`.
 

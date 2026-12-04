@@ -1,8 +1,9 @@
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Path
+from fastapi.responses import JSONResponse
 
-from src import api_config, api_logica
+from src import api_config, api_logica, api_respaldo
 from src.api_errores import registrar
 from src.api_esquemas import Consulta, Cotizacion, ErrorRespuesta, Respuesta
 
@@ -28,17 +29,20 @@ ERRORES= {
 
 @app.get("/salud", tags=["sistema"], summary="Comprobar el servicio")
 def salud():
-    if api_config.modo_simulado():
-        modelo = "simulado"
-    elif api_config.modelo_configurado():
-        modelo = "configurado"
-    else:
-        modelo = "sin clave"
-    return {
-        "estado": "ok",
-        "entorno": api_config.entorno(),
-        "modelo": modelo,
-    }
+    modelo = (
+        "configurado" if api_config.modelo_configurado() else "sin clave"
+    )
+    datos = {"entorno": api_config.entorno(), "modelo": modelo}
+    try:
+        activo = api_respaldo.elegir_modelo().nombre
+    except api_respaldo.ModeloNoDisponible as error:
+        datos |= {
+            "estado": "error",
+            "modelo_activo": "ninguno",
+            "motivo": str(error),
+        }
+        return JSONResponse(datos, status_code=503)
+    return {"estado": "ok", "modelo_activo": activo, **datos}
 
 
 @app.post(
