@@ -9,9 +9,10 @@ PALABRAS = {  # palabras clave de cada documento...
     "reglas_produccion": ("borrador", "orden"),
     "estrategia_costos": ("cotiza", "costo"),
     "guia_voz": ("voz", "modismo"),
-    "patrones_imagen": ("imagen", "personaje"),
+    "patrones_imagen": ("imagen","imágen", "personaje"),
     "formatos_entrega": ("formato", "entreg"),
     "errores_proveedor": ("saldo", "proveedor"),
+    
 }
 
 SIN_INFORMACION = (

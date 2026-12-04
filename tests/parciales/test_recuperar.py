@@ -26,3 +26,8 @@ def test_contrato_cada_fragmento_tiene_fuente_y_texto():
         for fragmento in recuperar(pregunta):
             assert set(fragmento) == {"fuente", "texto"}
             assert all(isinstance(v, str) for v in fragmento.values())
+
+
+def test_imagenes_con_tilde_trae_los_patrones_de_imagen():
+    fragmentos = recuperar("Cuantas imágenes se generan por escena?")
+    assert [f["fuente"] for f in fragmentos] == ["patrones_imagen"]
