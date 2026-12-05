@@ -43,7 +43,7 @@ Los 2 puntos de RAG vienen solo del presupuesto, no del problema: el metodo prem
 | Tiempo por iteracion | Segundos a minutos (reindexar) | Horas por intento | Minutos a horas por intento |
 | Infraestructura | Vector store disponible y actualizado (Chroma ya existe en el Gate 2) | Modelo afinado propio | Modelo afinado; varios adapters sobre el mismo modelo base |
 | Mantenimiento | Reindexar cuando cambia el corpus | Reentrenar si cambian las intenciones o el modelo base | Reentrenar solo el adapter |
-| Riesgo principal | Recuperar el fragmento equivocado; inyeccion por un chunk (R-05 en `docs/matriz_riesgos.md`) | Sobreajuste con pocos datos y perdida de capacidades generales | Etiquetas inconsistentes y truncado silencioso de ejemplos |
+| Riesgo principal | Recuperar el fragmento equivocado; inyeccion por un chunk (R-04 en `docs/matriz_riesgos.md`) | Sobreajuste con pocos datos y perdida de capacidades generales | Etiquetas inconsistentes y truncado silencioso de ejemplos |
 | Encaje con este problema | Bajo: no falta informacion, falla la forma de la salida | Descartado: 12 ejemplos y sin cuenta de tuning | Alto: el problema es de consistencia de formato y etiquetas |
 
 ## 4. LoRA dentro de PEFT

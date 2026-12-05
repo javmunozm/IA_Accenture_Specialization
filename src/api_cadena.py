@@ -3,7 +3,7 @@ import unicodedata
 import uuid
 from contextlib import contextmanager
 
-from src import api_seguridad
+from src import api_fundamentacion, api_seguridad
 from src.api_contratos import Fragmento, exigir
 from src.corpus_avisos import CORPUS_AVISOS
 
@@ -129,6 +129,13 @@ def ejecutar(pregunta, modelo=None, recuperador=None):
         texto = modelo.generar(prompt)
         exigir(str, texto, "generar")
         texto = api_seguridad.limpiar_salida(texto, internos=[INSTRUCCION])
+        problemas = api_fundamentacion.problemas_de_respaldo(
+            texto, fragmentos, SIN_INFORMACION
+        )
+        if problemas:
+            codigos = ",".join(codigo for codigo, _ in problemas)
+            registrar("respuesta_sin_respaldo", codigos=codigos)
+            texto = SIN_INFORMACION
         respuesta = empaquetar(texto, fragmentos)
         registrar("respuesta_lista", n_fuentes=len(respuesta[1]))
         return respuesta
