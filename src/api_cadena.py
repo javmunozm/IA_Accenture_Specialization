@@ -3,6 +3,7 @@ import unicodedata
 import uuid
 from contextlib import contextmanager
 
+from src import api_seguridad
 from src.api_contratos import Fragmento, exigir
 from src.corpus_avisos import CORPUS_AVISOS
 
@@ -102,13 +103,20 @@ def traza():
 def sin_sospechosos(fragmentos):
     from src.logging_rag import detectar_inyeccion
 
-    return [f for f in fragmentos if not detectar_inyeccion(f["texto"])]
+    return [
+        f for f in fragmentos if not detectar_inyeccion(f["texto"])
+        and not api_seguridad.detectar_inyeccion(f["texto"])
+    ]
 
 def ejecutar(pregunta, modelo=None, recuperador=None):
     modelo = modelo or ModeloSimulado()
     recuperador = recuperador or recuperar
     with traza() as registrar:
         registrar("consulta_recibida", pregunta_len=len(pregunta))
+        regla = api_seguridad.detectar_inyeccion(pregunta)
+        if regla:
+            registrar("consulta_rechazada", regla=regla)
+            return api_seguridad.RECHAZO, []
         recuperados = recuperador(pregunta)
         exigir(list[Fragmento], recuperados, "recuperar")
         fragmentos = sin_sospechosos(recuperados)
@@ -120,6 +128,7 @@ def ejecutar(pregunta, modelo=None, recuperador=None):
         prompt = construir_prompt(pregunta, fragmentos)
         texto = modelo.generar(prompt)
         exigir(str, texto, "generar")
+        texto = api_seguridad.limpiar_salida(texto, internos=[INSTRUCCION])
         respuesta = empaquetar(texto, fragmentos)
         registrar("respuesta_lista", n_fuentes=len(respuesta[1]))
         return respuesta
