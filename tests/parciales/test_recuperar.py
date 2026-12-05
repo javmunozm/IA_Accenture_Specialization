@@ -36,3 +36,9 @@ def test_imagenes_con_tilde_trae_los_patrones_de_imagen():
 def test_presupuesto_trae_la_estrategia_de_costos():
     fragmentos = recuperar("Como se arma el presupuesto de un aviso?")
     assert [f["fuente"] for f in fragmentos] == ["estrategia_costos"]
+
+
+def test_tilde_como_signo_suelto_se_trata_como_tilde():
+    suelta = "Cuantas ima\u0301genes se generan por escena?"
+    unida = "Cuantas im\u00e1genes se generan por escena?"
+    assert recuperar(suelta) == recuperar(unida) != []

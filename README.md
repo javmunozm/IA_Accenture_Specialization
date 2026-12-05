@@ -87,6 +87,13 @@ borrarlo tambien: `docker compose down -v`.
 - **La interfaz responde 502.** La API no esta disponible: mira
   `docker compose logs api`.
 
+## Limitaciones conocidas
+
+- **La recuperacion por palabras no distingue el sentido.** Una
+  pregunta como "Como reviso el saldo de mi tarjeta?" contiene "saldo"
+  y recibe el documento de errores del proveedor. Escenario MP-08 de
+  `docs/matriz_modelo.md`, clasificado como limitacion.
+
 ## Verificacion cruzada
 
 El registro de la revision de un par esta en

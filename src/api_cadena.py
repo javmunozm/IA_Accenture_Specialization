@@ -1,4 +1,5 @@
 import re
+import unicodedata
 import uuid
 from contextlib import contextmanager
 
@@ -28,12 +29,20 @@ INSTRUCCION = (
 def una_linea(texto):
     return " ".join(texto.split())
 
+
+def sin_tildes(texto):
+    descompuesto = unicodedata.normalize("NFD", texto)
+    return "".join(c for c in descompuesto if not unicodedata.combining(c))
+
+
 def recuperar(pregunta):
-    consulta = pregunta.lower()
+
+    #consulta = pregunta.lower()
+    consulta = sin_tildes(pregunta.lower())
     return [
         dict(fuente=fuente, texto=una_linea(CORPUS_AVISOS[fuente]))  # noqa: C408
         for fuente, palabras in PALABRAS.items()
-        if any(palabra in consulta for palabra in palabras)
+        if any(sin_tildes(palabra) in consulta for palabra in palabras)
     ]
 
 def construir_prompt(pregunta, fragmentos):
@@ -114,3 +123,7 @@ def ejecutar(pregunta, modelo=None, recuperador=None):
         respuesta = empaquetar(texto, fragmentos)
         registrar("respuesta_lista", n_fuentes=len(respuesta[1]))
         return respuesta
+
+
+
+
