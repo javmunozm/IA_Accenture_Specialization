@@ -5,8 +5,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 2026-12-08 22:29:25 |
-| Commit del código | a7ea5dd (sin cambios) |
+| Fecha (UTC) | 2026-12-08 22:44:33 |
+| Commit del código | c7e9930 (sin cambios) |
 | Python | 3.14.10 |
 | Imagenes | servicio-avisos/api:0.4 (healthy), servicio-avisos/interfaz:0.1 (healthy) |
 
@@ -17,12 +17,12 @@
 | Interfaz web | real | contenedor servicio-avisos/interfaz |
 | API | real | contenedor servicio-avisos/api |
 | Guiones y precios | simulado | GUIONES y PRECIOS en servicio/logica.py |
-| Recuperacion | real | indice de Chroma |
-| Modelo | real | modelo real de Gemini |
+| Recuperacion | simulado | corpus en memoria (servicio/cadena.py) |
+| Modelo | simulado | ModeloSimulado, sin red ni clave |
 
 ## Resultados
 
-- Escenarios: 12 de 14 cumplidos (por la interfaz).
+- Escenarios: 14 de 14 cumplidos (por la interfaz).
 - Pruebas automáticas: 232 pasan, 0 fallan.
 - Ajustes: 4 iteraciones, 3 conservadas (ver docs/bitacora_ajustes.md).
 
@@ -37,10 +37,10 @@
 | E-07 | compuesta | pasa |
 | E-08 | fuera de alcance | pasa |
 | E-09 | fuera de alcance | pasa |
-| E-10 | sin mezcla | falta 'despues de aprobar el guion'; fuentes [], se esperaba ['guia_voz'] |
+| E-10 | sin mezcla | pasa |
 | E-11 | error esperado | pasa |
 | E-12 | error esperado | pasa |
-| E-13 | control | falta 'El orden es fijo' |
+| E-13 | control | pasa |
 | E-14 | control | pasa |
 <!-- AUTO:FIN -->
 
@@ -50,7 +50,7 @@ La primera consulta tarda mas de 130ms porque la api carga las librerias, las de
 
 ## Qué no se probó
 
-El modelo real, esta ejecucion corrio con el componente de respaldo del modelo, las 14 respuestas no demuestran como se comporta Gemini.
+El modelo real: esta ejecucion uso el modelo simulado; las 14 respuestas no demuestran como se comporta Gemini (con el modelo real fallaron E-10 y E-13).
 
 ## Siguiente paso
 
