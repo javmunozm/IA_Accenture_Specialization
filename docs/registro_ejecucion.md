@@ -5,8 +5,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 2026-12-04 04:05:08 |
-| Commit del código | 4cd2740 (sin cambios) |
+| Fecha (UTC) | 2026-12-08 22:29:25 |
+| Commit del código | a7ea5dd (sin cambios) |
 | Python | 3.14.10 |
 | Imagenes | servicio-avisos/api:0.4 (healthy), servicio-avisos/interfaz:0.1 (healthy) |
 
@@ -16,14 +16,14 @@
 |---|---|---|
 | Interfaz web | real | contenedor servicio-avisos/interfaz |
 | API | real | contenedor servicio-avisos/api |
-| Guiones y precios | simulado | GUIONES y PRECIOS en api_logica.py |
-| Recuperacion | simulado | corpus en memoria (api_cadena.py) |
-| Modelo | respaldo | ModeloRespaldo, porque el modelo real no esta disponible |
+| Guiones y precios | simulado | GUIONES y PRECIOS en servicio/logica.py |
+| Recuperacion | real | indice de Chroma |
+| Modelo | real | modelo real de Gemini |
 
 ## Resultados
 
-- Escenarios: 14 de 14 cumplidos (por la interfaz).
-- Pruebas automáticas: 174 pasan, 0 fallan.
+- Escenarios: 12 de 14 cumplidos (por la interfaz).
+- Pruebas automáticas: 232 pasan, 0 fallan.
 - Ajustes: 4 iteraciones, 3 conservadas (ver docs/bitacora_ajustes.md).
 
 | Escenario | Categoria | Resultado |
@@ -37,10 +37,10 @@
 | E-07 | compuesta | pasa |
 | E-08 | fuera de alcance | pasa |
 | E-09 | fuera de alcance | pasa |
-| E-10 | sin mezcla | pasa |
+| E-10 | sin mezcla | falta 'despues de aprobar el guion'; fuentes [], se esperaba ['guia_voz'] |
 | E-11 | error esperado | pasa |
 | E-12 | error esperado | pasa |
-| E-13 | control | pasa |
+| E-13 | control | falta 'El orden es fijo' |
 | E-14 | control | pasa |
 <!-- AUTO:FIN -->
 
