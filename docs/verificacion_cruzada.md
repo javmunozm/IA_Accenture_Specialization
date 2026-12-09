@@ -5,7 +5,7 @@ Fecha: 01-12-2026
 Se siguió únicamente: README.md
 
 ## Resultado por criterio
-- VC-1 (clon limpio): PASA - git clone del commit d45808e en una carpeta nueva, despues de docker compose down --rmi all; docker compose up -d --build construyo las dos imagenes sin archivos faltantes.
+- VC-1 (clon limpio): PASA - git clone del commit d45808e (tras reorganizar la historia el 2026-12-08, corresponde a 68b6a35) en una carpeta nueva, despues de docker compose down --rmi all; docker compose up -d --build construyo las dos imagenes sin archivos faltantes.
 - VC-2 (configuracion documentada): PASA - existe .env.example; cp .env.example .env y la seccion Configuración explica SERVICIO_SIMULADO, GEMINI_API_KEY y ENTORNO.
 - VC-3 (arranque con un comando): PASA - docker compose up -d --build levanto api e interfaz; 29 segundos desde el git clone hasta la primera respuesta (CA-08 pide 10 minutos o menos). El tiempo es optimista: --rmi all borra las imagenes pero no la cache de construccion de Docker; en un equipo nuevo el README estima unos 2 minutos.
 - VC-4 (servicios sanos y alcanzables): PASA - docker compose ps mostro api e interfaz en healthy; /salud respondio {"estado":"ok","entorno":"desarrollo","modelo":"simulado"} y http://127.0.0.1:8000/docs y http://127.0.0.1:8080 respondieron 200.
