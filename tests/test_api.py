@@ -1,8 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from servicio.main import app
 from casos import CASOS, ejecutar_caso
+from servicio.main import app
 
 cliente = TestClient(app, raise_server_exceptions=False)
 
