@@ -89,3 +89,25 @@ def test_las_cifras_vigentes_pasan(monkeypatch):
 def test_un_guion_sin_cifras_no_pasa_en_vacio():
     ok, _ = m.cifras("Un guion sin numeros.")
     assert not ok
+
+
+def test_un_paso_que_no_coincide_con_la_demo_falla():
+    otro = TEXTO.replace("PASO-3 La cotizacion de un guion",
+                         "PASO-3 El estado de un pedido")
+    ok, evidencia = m.demo_coincide(otro)
+    assert not ok
+    assert "PASO-3" in evidencia
+
+
+def test_un_paso_de_menos_falla():
+    otro = TEXTO.replace("- PASO-7 Una falla honesta sin modelo\n", "")
+    ok, evidencia = m.demo_coincide(otro)
+    assert not ok
+    assert "6 pasos y la demo tiene 7" in evidencia
+
+
+def test_un_guion_sin_pasos_falla():
+    otro = re.sub(r"^- PASO-(\d+) ", "- ", TEXTO, flags=re.M)  # noqa: FURB167
+    ok, evidencia = m.demo_coincide(otro)
+    assert not ok
+    assert "no lista pasos" in evidencia

@@ -133,6 +133,17 @@ las matrices, sin red ni clave. Debe terminar sin ningun `failed`. Esas
 tres rutas son las que tienen pruebas automaticas; `tests/` guarda
 ademas los scripts de las lecciones.
 
+Para la defensa del Gate 3 hay tres comandos mas:
+
+- `python medir_guion.py`: mide `docs/defensa.md` contra el
+  proyecto (nueve reglas).
+- `python ensayo_demo.py`: ensaya los siete pasos de la demo y su
+  tiempo, con los puertos 8000 y 8001 libres. `--respaldo` reescribe
+  `docs/demo_respaldo.md` y `--comprobar` falla si quedo viejo.
+- `python verificar_gate3.py`: calcula el puntaje del Gate con la
+  evidencia del proyecto. `--con-docker` suma lo que vive en los
+  contenedores y `--escribir` guarda el informe en `docs/gate3.md`.
+
 ## Decisiones tecnicas
 
 El detalle de cada una, con las alternativas descartadas y lo que
@@ -196,6 +207,9 @@ que se decidio.
 - `docs/`: fichas, matrices, registros y evidencias de las entregas.
 - `prompts/`: los prompts de sistema.
 - `compose.yaml` y `Dockerfile`: como se construye y se levanta.
+- `medir_guion.py`, `ensayo_demo.py`, `rubrica_gate3.py` y
+  `verificar_gate3.py`: la defensa del Gate 3 (guion, demo y
+  puntaje).
 
 ## Problemas frecuentes
 

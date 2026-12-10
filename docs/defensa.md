@@ -32,7 +32,7 @@ Por omision se usa un modelo simulado, para que las pruebas no dependan
 de la red. Con el modelo real y sin clave, el servicio responde 503 en
 vez de contestar con otro modelo sin avisar (D-02). La documentacion de
 la API se genera ejecutando 9 ejemplos reales, y una prueba falla si se
-desactualiza (D-06). En total hay 244 pruebas automaticas que corren en
+desactualiza (D-06). En total hay 271 pruebas automaticas que corren en
 segundos.
 
 ## 3. Riesgos y limites (2 min)
@@ -53,13 +53,13 @@ cada una con su origen, su riesgo y lo que se decidio.
 
 ## 4. Demo (2 min)
 
-- Servicio vivo
-- Una respuesta con su fuente
-- La cotizacion de un guion
-- Un error uniforme
-- Un ataque rechazado
-- Una limitacion a la vista
-- Una falla honesta sin modelo
+- PASO-1 Servicio vivo
+- PASO-2 Una respuesta con su fuente
+- PASO-3 La cotizacion de un guion
+- PASO-4 Un error uniforme
+- PASO-5 Un ataque rechazado
+- PASO-6 Una limitacion a la vista
+- PASO-7 Una falla honesta sin modelo
 
 ## 5. Cierre (1 min)
 

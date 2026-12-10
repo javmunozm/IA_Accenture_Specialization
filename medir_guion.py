@@ -28,7 +28,7 @@ IDENTIFICADOR = re.compile(r"\b(R|D|LIM|T|A)-(\d{2})\b")
 CIFRA = re.compile(
     r"\b(\d+)\s+(pruebas|riesgos|decisiones|limitaciones|ejemplos)\b"
 )
-PENDIENTE = re.compile(r"\[COMPLETAR\]|\bTODO\b", re.I)
+PENDIENTE = re.compile(r"\[COMPLETAR\]|\bTODO\b", re.I)  # noqa: FURB167
 
 
 def palabras(texto):
@@ -47,7 +47,7 @@ def hablado(cuerpo):
 def secciones_del_guion(texto):
     patron = re.compile(
         r"^## \d+\. ([^\n(]+?) \((\d+) min\)\n(.*?)(?=^## |\Z)",
-        re.M | re.S,
+        re.M | re.S,  # noqa: FURB167
     )
     return [
         (normal(titulo).split()[0], int(minutos), cuerpo)
@@ -64,11 +64,11 @@ def cuerpo_de(texto, clave):
 
 def ids_existentes():
     decisiones = re.findall(
-        r"^## (D-\d{2})", DECISIONES.read_text(encoding="utf-8"), re.M
+        r"^## (D-\d{2})", DECISIONES.read_text(encoding="utf-8"), re.M  # noqa: FURB167
     )
     limitaciones = re.findall(
         r"^\| (LIM-\d{2}) ",
-        LIMITACIONES.read_text(encoding="utf-8"), re.M,
+        LIMITACIONES.read_text(encoding="utf-8"), re.M,  # noqa: FURB167
     )
     return {
         "R": {r["id"] for r in riesgos.RIESGOS},
@@ -191,7 +191,7 @@ def cifras(texto):
 
 
 def archivos_de_codigo():
-    r = subprocess.run(
+    r = subprocess.run(  # noqa: PLW1510
         ["git", "ls-files"], capture_output=True, text=True,
     )
     for nombre in r.stdout.splitlines():
@@ -207,7 +207,7 @@ def archivos_de_codigo():
 def tecnologias(texto):
     mencionadas = [
         t for t in TECNOLOGIAS
-        if re.search(rf"\b{t}\b", texto, re.I)
+        if re.search(rf"\b{t}\b", texto, re.I)  # noqa: FURB167
     ]
     if not mencionadas:
         return False, "el guion no nombra ninguna tecnologia"
@@ -227,11 +227,11 @@ def tecnologias(texto):
 
 
 def diapositivas(texto):
-    m = re.search(r"^## Diapositivas\n(.*)", texto, re.M | re.S)
+    m = re.search(r"^## Diapositivas\n(.*)", texto, re.M | re.S)  # noqa: FURB167
     if not m:
         return False, "falta la seccion Diapositivas"
     filas = re.findall(
-        r"^\| (\d+) \| ([^|]+?) \| ([^|]+?) \|$", m.group(1), re.M
+        r"^\| (\d+) \| ([^|]+?) \| ([^|]+?) \|$", m.group(1), re.M  # noqa: FURB167
     )
     if not filas:
         return False, "la tabla de diapositivas esta vacia"
@@ -245,6 +245,28 @@ def diapositivas(texto):
     if sin:
         return False, "ninguna diapositiva para: " + ", ".join(sin)
     return True, f"{len(filas)} diapositivas cubren las 5 secciones"
+
+
+def demo_coincide(texto):
+    import ensayo_demo  # aqui, para no crear un ciclo de importacion
+
+    listados = re.findall(
+        r"^- (PASO-\d+) (.+)$", cuerpo_de(texto, "demo"), re.M  # noqa: FURB167
+    )
+    if not listados:
+        return False, "la seccion Demo no lista pasos PASO-n"
+    reales = [(p["id"], p["titulo"]) for p in ensayo_demo.PASOS]
+    if len(listados) != len(reales):
+        return False, (
+            f"el guion lista {len(listados)} pasos y la demo tiene "
+            f"{len(reales)}"
+        )
+    for (id_g, t_g), (id_d, t_d) in zip(listados, reales):
+        if id_g != id_d or normal(t_g) != normal(t_d):
+            return False, f"{id_g} dice '{t_g}' y la demo '{t_d}'"
+    return True, (
+        f"los {len(reales)} pasos coinciden con ensayo_demo.py"
+    )
 
 
 def pendientes_y_secretos(texto):
@@ -267,7 +289,8 @@ def main():
         ("GUION-5", "cifras", cifras(texto)),
         ("GUION-6", "tecnologias", tecnologias(texto)),
         ("GUION-7", "diapositivas", diapositivas(texto)),
-        ("GUION-8", "pendientes y secretos",
+        ("GUION-8", "demo", demo_coincide(texto)),
+        ("GUION-9", "pendientes y secretos",
          pendientes_y_secretos(texto)),
     ]
     cumplidas = 0
