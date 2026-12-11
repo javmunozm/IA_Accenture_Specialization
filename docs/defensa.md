@@ -46,8 +46,9 @@ ajenas a los documentos, pero no una afirmacion agregada a una
 respuesta correcta (LIM-04) ni una cifra escrita en letras (LIM-05).
 Para ambos hay revision humana cada semana, no una solucion
 definitiva. Otro riesgo quedo aceptado (R-09): la recuperacion por
-palabras no distingue el sentido ni reconoce sinonimos ni otros
-idiomas (LIM-01 y LIM-02). Lo descubrio una compañera que siguio el
+palabras del modo simulado no distingue el sentido ni reconoce
+sinonimos ni otros idiomas (LIM-01 y LIM-02); con el modelo real, el
+indice si responde en ingles. Lo descubrio una compañera que siguio el
 README sin mi ayuda (T-05 y T-06). En total son 5 limitaciones declaradas,
 cada una con su origen, su riesgo y lo que se decidio.
 
